@@ -24,9 +24,9 @@ CATS = {
 
 # ---- stories: n, headline (<=46 chars), category, date, lon, lat ----
 STORIES = [
- (1,  "Warren Buffett, 96, dies — tributes pour in", "Business", "1 Dec", -96.0, 41.0),
- (2,  "Michael Caine dies at 93, Oscar winner", "Culture", "3 Dec", -0.1, 51.5),
- (3,  "Kim's first state visit to China in 15 years", "Politics", "2 Dec", 116.4, 39.9),
+ (1,  "Tributes pour in for Buffett, 96", "Business", "1 Dec", -96.0, 41.0),
+ (2,  "Caine, 93, mourned by film world", "Culture", "1 Dec", -0.1, 51.5),
+ (3,  "Kim heads home as China visit ends", "Politics", "3 Dec", 116.4, 39.9),
  (4,  "Putin, US envoys hold 5-hour Ukraine talks", "War", "3 Dec", 37.6, 55.8),
  (5,  "Russian strikes kill 25; Kyiv embassy hit", "War", "3 Dec", 30.5, 50.5),
  (6,  "Rubio warns of 'unimaginable' spillover", "War", "3 Dec", -77.0, 38.9),
@@ -52,11 +52,11 @@ STORIES = [
  (26, "Brent tops $96 on Hormuz shipping fears", "Business", "3 Dec", 56.5, 26.5),
  (27, "Yen breaks 160/$ — weakest since July", "Business", "2 Dec", 139.7, 35.7),
  (28, "224+ dead in Mauritania boat disaster", "Disaster", "3 Dec", -17.0, 19.0),
- (29, "Senegal: TikTok must pull migrant-boat clips", "Disaster", "3 Dec", -17.4, 14.7),
- (30, "122 bodies found in Cape Town funeral probe", "Disaster", "2 Dec", 18.4, -33.9),
+ (29, "Storm floods 20,000 Gaza tents", "Disaster", "2 Dec", 34.5, 31.5),
+ (30, "Europa Clipper flies by Earth tonight", "Tech", "3 Dec", 0.0, 0.0),
  (31, "PNG rejects Bougainville independence bid", "Politics", "3 Dec", 147.15, -9.5),
  (32, "Peru candidate survives shooting in car", "Politics", "3 Dec", -77.0, -12.0),
- (33, "Paraguay ex-first lady charged in bank crash", "Politics", "3 Dec", -57.6, -25.3),
+ (33, "S. Korea upholds Kim Keon Hee 5-year term", "Politics", "3 Dec", 126.97, 37.55),
  (34, "Oxford names 'slopaganda' Word of the Year", "Culture", "3 Dec", -1.25, 51.75),
 ]
 
@@ -86,7 +86,7 @@ d.text((1330, 118), "STORIES", font=font(F_BOLD, 26), fill=(148, 163, 184))
 d.rectangle([0, 168, W, 800], fill=MAP_BG)
 d.text((56, 182), "WHERE IT HAPPENED", font=font(F_BLACK, 24), fill=(71, 85, 105))
 d.text((56, 212), "Numbers on the map = story numbers below", font=font(F_REG, 22), fill=MUTED)
-map_x0, map_y0, map_w, map_h = 56, 246, 1488, 540
+map_x0, map_y0, map_w, map_h = 56, 246, 1488, 440
 draw_map(d, map_x0, map_y0, map_w, map_h, LAND, cell_gap=1)
 
 # markers: exact-duplicate locations go on a small circle around the anchor;
@@ -124,6 +124,9 @@ for _ in range(60):
     if not moved:
         break
 for (x, y, n, cat, lon, lat) in pts:
+    # #30 Europa Clipper (0.0, 0.0) has no marker — it is a flyby, not a place
+    if n == 30:
+        continue
     x = max(map_x0 + 16, min(map_x0 + map_w - 16, x))
     y = max(map_y0 + 16, min(map_y0 + map_h - 16, y))
     color = CATS[cat][0]
@@ -132,7 +135,18 @@ for (x, y, n, cat, lon, lat) in pts:
     t = str(n)
     tw = d.textlength(t, font=font(F_BOLD, 15))
     d.text((x - tw / 2, y - 10), t, font=font(F_BOLD, 15), fill=(255, 255, 255))
-d.text((1080, 756), "Markers placed by location; close markers nudged apart", font=font(F_REG, 18), fill=MUTED)
+d.text((1080, 692), "Markers placed by location; close markers nudged apart", font=font(F_REG, 18), fill=MUTED)
+# ---------- numbers strip (fix #3, optional) ----------
+strip_cells = ["25 killed across Ukraine", "224 dead off Mauritania", "$96 Brent a barrel",
+               "850 India house seats", "160 yen per dollar"]
+cell_w = (W - 112) / 5
+for i, cell in enumerate(strip_cells):
+    cx0 = 56 + i * cell_w
+    if i > 0:
+        d.line([(cx0, 712), (cx0, 780)], fill=(203, 213, 225), width=2)
+    f_cell = font(F_BOLD, 20)
+    tw = d.textlength(cell, font=f_cell)
+    d.text((cx0 + (cell_w - tw) / 2, 736), cell, font=f_cell, fill=INK)
 
 # ---------- legend / color chips ----------
 ly = 822
@@ -180,8 +194,10 @@ d.rectangle([0, 2100, W, H], fill=NAVY)
 # drawn checkmark (the U+2713 glyph is missing from Noto Sans)
 d.line([(56, 2136), (66, 2146), (84, 2124)], fill=(74, 222, 128), width=5)
 d.text((94, 2122), "DATE CHECK", font=font(F_BLACK, 26), fill=(74, 222, 128))
+n3 = sum(1 for s in STORIES if s[3] == "3 Dec")
+n12 = len(STORIES) - n3
 d.text((56, 2156),
-       "27 stories dated 3 Dec 2026  ·  7 dated 1–2 Dec (events still leading 3 Dec coverage)",
+       f"{n3} stories dated 3 Dec 2026  ·  {n12} dated 1–2 Dec — Buffett + Caine died 1 Dec (today: tributes); Kim's visit ends 3 Dec (today: heads home)",
        font=font(F_REG, 23), fill=(226, 232, 240))
 d.text((56, 2190),
        "Sources: Reuters · AP · BBC · USA TODAY · Financial Times  —  news-image-20261203",
